@@ -11,6 +11,8 @@ from langchain_pinecone import PineconeVectorStore
 from langfuse.langchain import CallbackHandler
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
+from agrivibe.agents.market import MarketSpecialist
+from agrivibe.agents.market.prompts import SYSTEM_PROMPT as MARKET_PROMPT
 
 from agrivibe.agents.advisory import build_advisory_agent
 from agrivibe.agents.advisory.prompts import SYSTEM_PROMPT as ADVISORY_PROMPT
@@ -37,7 +39,7 @@ from agrivibe.db.vectorstore import create_vector_store
 from agrivibe.service.answering import AnswerService
 from agrivibe.service.chatting import ChatService
 from agrivibe.service.knowledge import KnowledgeService
-
+from agrivibe.core.mcp import FieldSat, Market
 
 @lru_cache
 def get_settings() -> Settings:
@@ -96,7 +98,7 @@ def get_answer_service() -> AnswerService:
     return AnswerService(rag_agent, get_tracer())
 
 
-def build_chat_service(settings: Settings, fieldsat: FieldSat) -> ChatService:
+def build_chat_service(settings: Settings, fieldsat: FieldSat, market: Market | None = None) -> ChatService:
     """Builds the specialists and the orchestrator that calls them.
 
     Called once, from the lifespan in main.py: the FieldSat tools are only known after
@@ -105,6 +107,7 @@ def build_chat_service(settings: Settings, fieldsat: FieldSat) -> ChatService:
     Args:
         settings: Application settings.
         fieldsat: The tools and instructions loaded from the FieldSat MCP server.
+        market: The market specialist, if available.
 
     Returns:
         The service behind POST /chat.
@@ -127,6 +130,11 @@ def build_chat_service(settings: Settings, fieldsat: FieldSat) -> ChatService:
     advisory_agent = build_advisory_agent(
         model, [*advisory_guardrails(settings), *prompt_tracing(settings, "agrivibe-advisory", ADVISORY_PROMPT)]
     )
+        # Case 1: the fifth specialist. Same guardrails as the FieldSat specialists: market output is tool data too.
+    market_specialist = MarketSpecialist(
+        model, settings.market_url, market,
+        [*specialist_guards, *prompt_tracing(settings, "agrivibe-market", MARKET_PROMPT)],
+    )
     # Both live in process memory, so they reset when the app restarts.
     # In production they would be database-backed (Postgres, Redis).
     orchestrator = build_orchestrator(
@@ -136,6 +144,7 @@ def build_chat_service(settings: Settings, fieldsat: FieldSat) -> ChatService:
         farm_context_agent,
         knowledge_agent,
         advisory_agent,
+        market_specialist,
         checkpointer=InMemorySaver(),
         store=InMemoryStore(),
         guardrails=[*orchestrator_guardrails(
