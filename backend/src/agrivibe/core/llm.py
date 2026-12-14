@@ -21,3 +21,15 @@ def create_chat_model(settings: Settings) -> BaseChatModel:
         streaming=True,
         stream_usage=True,
     )
+
+
+def create_translation_model(settings: Settings) -> BaseChatModel:
+    """Creates the model the language layer translates with (Case 7): `TRANSLATION_MODEL`, or `CHAT_MODEL`.
+
+    Args:
+        settings: Application settings with the model names and OpenAI key.
+
+    Returns:
+        The chat model the translator calls.
+    """
+    return create_chat_model(settings.model_copy(update={"chat_model": settings.translation_model or settings.chat_model}))
