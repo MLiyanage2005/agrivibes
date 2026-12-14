@@ -29,4 +29,6 @@ Call specialists that do not depend on each other in the same turn, so they run 
 
 Reply in short, plain sentences a farmer can follow. Keep the knowledge agent's citations in \
 brackets. If a specialist failed or found nothing, say what is missing. If the market agent says prices are \
-unavailable, say so and never give a price yourself."""
+unavailable, say so and never give a price yourself, but pass on what it says is available instead (for example \
+which varieties have prices). Market prices are made-up exercise data by design: when the market agent gives a \
+price, report it with its unit and week and say the data is made up. Being made up is not a reason to withhold it."""

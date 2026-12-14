@@ -45,6 +45,13 @@ def tool_replies(messages: list[BaseMessage]) -> list[dict]:
     ]
 
 
+def tool_errors(messages: list[BaseMessage]) -> list[str]:
+    """What the server said about each failed call, for example "No prices for variety 'Basmati'. Known varieties:
+    Nadu, Samba." This is the server's text, not the model's, so it cannot carry an invented price.
+    """
+    return [m.text[:300] for m in messages if isinstance(m, ToolMessage) and m.status == "error"]
+
+
 class MarketSpecialist:
     """Runs the Market Agent and turns its run into a Finding. Never raises.
 
@@ -79,5 +86,8 @@ class MarketSpecialist:
         replies = tool_replies(result["messages"])
         if not replies:
             # The guarantee: no successful tool reply, so the model's text is not used. It cannot carry a price.
-            return Finding(summary=UNAVAILABLE.format(reason="no market tool returned a price"), data={})
+            # The server's own error text is kept, so the farmer hears why (e.g. which varieties do have prices).
+            errors = tool_errors(result["messages"])
+            reason = f"the market server said: {' '.join(errors)}" if errors else "no market tool returned a price"
+            return Finding(summary=UNAVAILABLE.format(reason=reason), data={})
         return Finding(summary=result["messages"][-1].text, data={"replies": replies})

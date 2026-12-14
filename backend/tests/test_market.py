@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 
 from agrivibe.agents.market import MarketSpecialist
 from agrivibe.core.mcp import load_market
-from tests.fakes import ScriptedChatModel
+from tests.fakes import ScriptedChatModel, load_fake_market
 
 NADU_LAST_WEEK = {"variety": "Nadu", "week": "2026-W49", "price": 118, "unit": "LKR per kg"}
 ASK_PRICE = AIMessage(
@@ -71,3 +71,16 @@ def test_server_back_later_builds_the_agent():
     finding = asyncio.run(specialist.ask("Price of Nadu last week?"))
 
     assert finding["data"] == {"replies": [NADU_LAST_WEEK]}
+
+def test_unknown_variety_passes_on_the_servers_reason_but_no_price():
+    # The server's error names the varieties it has. The model's invented 130 must still not get through.
+    ask = AIMessage(content="", tool_calls=[{"name": "get_market_price", "args": {"variety": "Basmati"}, "id": "c1"}])
+    model = ScriptedChatModel(replies=[ask, AIMessage(content="Basmati is about 130 LKR per kg.")])
+    specialist = MarketSpecialist(model, "unused", asyncio.run(load_fake_market()))
+
+    finding = asyncio.run(specialist.ask("Basmati price this week?"))
+
+    assert finding["data"] == {}
+    assert "unavailable" in finding["summary"]
+    assert "Nadu, Samba" in finding["summary"]
+    assert "130" not in finding["summary"]

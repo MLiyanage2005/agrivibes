@@ -9,7 +9,6 @@ from pydantic import Field
 
 from market_mcp.prices import PriceBook, PriceNotFound
 
-
 # Sent once when a client connects. The backend adds it to the Market agent's prompt.
 INSTRUCTIONS = (
     "Read-only paddy market prices for Sri Lanka, from a small MADE-UP data set. "

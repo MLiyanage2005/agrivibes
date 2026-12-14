@@ -11,8 +11,6 @@ from langchain_pinecone import PineconeVectorStore
 from langfuse.langchain import CallbackHandler
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
-from agrivibe.agents.market import MarketSpecialist
-from agrivibe.agents.market.prompts import SYSTEM_PROMPT as MARKET_PROMPT
 
 from agrivibe.agents.advisory import build_advisory_agent
 from agrivibe.agents.advisory.prompts import SYSTEM_PROMPT as ADVISORY_PROMPT
@@ -20,6 +18,8 @@ from agrivibe.agents.farm_context import build_farm_context_agent
 from agrivibe.agents.farm_context.prompts import SYSTEM_PROMPT as FARM_PROMPT
 from agrivibe.agents.fieldoracle import build_fieldoracle_agent
 from agrivibe.agents.fieldoracle.prompts import SYSTEM_PROMPT as KNOWLEDGE_PROMPT
+from agrivibe.agents.market import MarketSpecialist
+from agrivibe.agents.market.prompts import SYSTEM_PROMPT as MARKET_PROMPT
 from agrivibe.agents.orchestrator import build_orchestrator
 from agrivibe.agents.orchestrator.prompts import SYSTEM_PROMPT as ORCHESTRATOR_PROMPT
 from agrivibe.agents.weather import build_weather_agent
@@ -32,14 +32,14 @@ from agrivibe.core.guardrails import (
     specialist_guardrails,
 )
 from agrivibe.core.llm import create_chat_model
-from agrivibe.core.mcp import FieldSat
+from agrivibe.core.mcp import FieldSat, Market
 from agrivibe.core.reranker import Reranker
 from agrivibe.core.tracing import Observability, create_observability, create_tracer, prompt_tracing
 from agrivibe.db.vectorstore import create_vector_store
 from agrivibe.service.answering import AnswerService
 from agrivibe.service.chatting import ChatService
 from agrivibe.service.knowledge import KnowledgeService
-from agrivibe.core.mcp import FieldSat, Market
+
 
 @lru_cache
 def get_settings() -> Settings:

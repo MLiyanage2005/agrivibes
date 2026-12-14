@@ -120,7 +120,7 @@ async def load_market(url: str | FastMCP) -> Market | None:
     try:
         tools, instructions = await read_server(url)
         return Market(tools=tools, instructions=instructions)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - optional server: any failure means "prices unavailable"
         logger.warning("Market server unreachable at %s: %s", url, error)
         return None
 
