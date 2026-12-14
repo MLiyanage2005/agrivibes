@@ -146,7 +146,7 @@ def build_chat_service(settings: Settings, fieldsat: FieldSat, market: Market | 
         farm_context_agent,
         knowledge_agent,
         advisory_agent,
-        market_specialist,
+        market=market_specialist,
         checkpointer=InMemorySaver(),
         store=InMemoryStore(),
         guardrails=[*orchestrator_guardrails(
