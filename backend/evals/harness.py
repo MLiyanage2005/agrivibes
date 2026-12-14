@@ -26,9 +26,11 @@ from agrivibe.core.guardrails import (
     orchestrator_guardrails,
     specialist_guardrails,
 )
-from agrivibe.core.llm import create_chat_model
+from agrivibe.core.llm import create_chat_model, create_translation_model
 from agrivibe.core.mcp import load_market
 from agrivibe.service.chatting import ChatService
+from agrivibe.service.language import LlmTranslator
+from agrivibe.service.multilingual import MultilingualChatService
 from tests.fakes import FakeVectorStore, fake_market, load_fake_fieldsat
 
 GOLDEN = Path(__file__).parent / "golden.jsonl"
@@ -85,6 +87,8 @@ async def build_service(settings: Settings, use_pinecone: bool, market_off: bool
         guardrails=orchestrator_guardrails(settings, moderate),
         market=market,
     )
+    if settings.multilingual:  # Case 7: the same language layer as dependencies.py, so si-* items test it
+        return MultilingualChatService(orchestrator, LlmTranslator(create_translation_model(settings)))
     return ChatService(orchestrator)
 
 
