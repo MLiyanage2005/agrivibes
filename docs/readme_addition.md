@@ -1,5 +1,8 @@
 ## Extensions (Case 1 and Case 7)
 
+**Demo video (8 min):  https://drive.google.com/drive/folders/1iXJitKsVv8p85UV5ryk27QYAT1ZZ9pff?q=sharedwith:public%20parent:1iXJitKsVv8p85UV5ryk27QYAT1ZZ9pff
+
+
 By **Maneth Mihisara Liyanage**, STEM-Link AI Engineer 3.0, AI Engineer Program (Extension Sprint). Deployed at http://32.236.195.103:7860.
 
 - **Case 1, The Fifth Specialist:** `market-mcp/` serves made-up paddy prices over MCP; a Market Agent answers price and sell-or-wait questions. See `docs/extension.md`.
